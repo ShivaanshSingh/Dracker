@@ -12,12 +12,11 @@ import {
   Play,
   Plus,
   Sparkles,
-  Timer,
   Trash2,
 } from 'lucide-react';
 import { DailyState } from '../hooks/useDailyState';
 import { Priority, Task } from '../types';
-import { FocusTimer } from './FocusTimer';
+import { PomodoroPanel } from './PomodoroPanel';
 
 interface TodayViewProps {
   daily: DailyState;
@@ -65,11 +64,6 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
   const focusedTask = useMemo(
     () => todayTasks.find((t) => t.id === focusedTaskId && !t.completed) ?? null,
     [todayTasks, focusedTaskId]
-  );
-
-  const nextIncompleteTask = useMemo(
-    () => todayTasks.find((t) => !t.completed) ?? null,
-    [todayTasks]
   );
 
   useEffect(() => {
@@ -535,23 +529,27 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
       </div>
 
       {/* Right Precision Instrument Column */}
-      <aside className="space-y-6 lg:col-span-4">
-        {/* Swiss Precision Dracker Dial */}
-        <div className="glass-panel rounded-3xl p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+      <aside className="space-y-5 lg:col-span-4">
+        {/* Compact Horizontal Execution Dial */}
+        <div className="glass-panel rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#005E7C] dark:text-[#98CFE2]">
               Execution Dial
             </h2>
-            {streaks.isTodayCompleted && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
-                <Sparkles className="h-3.5 w-3.5" />
+            {streaks.isTodayCompleted ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
+                <Sparkles className="h-3 w-3" />
                 Complete
+              </span>
+            ) : (
+              <span className="font-mono text-[11px] font-medium text-[#005E7C] dark:text-[#98CFE2]">
+                {completedCount}/{totalCount} done
               </span>
             )}
           </div>
 
-          <div className="my-5 flex items-center justify-center">
-            <div className="relative flex h-40 w-40 items-center justify-center">
+          <div className="mt-4 flex items-center gap-4">
+            <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
               <svg className="h-full w-full" viewBox="0 0 156 156">
                 {/* 24 Precision Watch Ticks */}
                 {dialTicks.map((tick, idx) => (
@@ -566,8 +564,8 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                     strokeLinecap="round"
                     className={
                       tick.major
-                        ? 'text-neutral-400 dark:text-neutral-500'
-                        : 'text-neutral-300 dark:text-neutral-700'
+                        ? 'text-[#005E7C]/60 dark:text-[#0094C6]/50'
+                        : 'text-[#005E7C]/25 dark:text-[#0094C6]/20'
                     }
                   />
                 ))}
@@ -578,15 +576,15 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                     cy="78"
                     r={ringRadius}
                     fill="none"
-                    strokeWidth="9"
-                    className="stroke-black/5 dark:stroke-white/10"
+                    strokeWidth="10"
+                    className="stroke-[#005E7C]/15 dark:stroke-[#0094C6]/15"
                   />
                   <circle
                     cx="78"
                     cy="78"
                     r={ringRadius}
                     fill="none"
-                    strokeWidth="9"
+                    strokeWidth="10"
                     strokeLinecap="round"
                     strokeDasharray={ringCircumference}
                     strokeDashoffset={ringOffset}
@@ -599,109 +597,56 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                 </g>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
+                <span className="font-mono text-2xl font-bold tracking-tight tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
                   {completionPct}%
-                </span>
-                <span className="font-mono text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                  {completedCount}/{totalCount} done
                 </span>
               </div>
             </div>
-          </div>
 
-          <p className="text-center text-sm font-medium text-neutral-600 dark:text-neutral-300">
-            {totalCount === 0
-              ? `Plan at least ${settings.minTasksForStreak} ${
-                  settings.minTasksForStreak === 1 ? 'task' : 'tasks'
-                } to start today's streak.`
-              : totalCount < settings.minTasksForStreak
-              ? `Add ${settings.minTasksForStreak - totalCount} more ${
-                  settings.minTasksForStreak - totalCount === 1 ? 'task' : 'tasks'
-                } to qualify.`
-              : streaks.isTodayCompleted
-              ? 'Every planned task for today is complete.'
-              : 'Complete all remaining tasks to lock in today.'}
-          </p>
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="glass-card rounded-2xl px-3 py-2">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#005E7C] dark:text-[#98CFE2]">
+                    Left
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
+                    {remainingMinutes > 0 ? formatMinutes(remainingMinutes) : '—'}
+                  </p>
+                </div>
+                <div className="glass-card rounded-2xl px-3 py-2">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#005E7C] dark:text-[#98CFE2]">
+                    Goal
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
+                    {settings.minTasksForStreak}{' '}
+                    {settings.minTasksForStreak === 1 ? 'task' : 'tasks'}
+                  </p>
+                </div>
+              </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="glass-card rounded-2xl p-3.5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                Remaining
-              </p>
-              <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
-                {remainingMinutes > 0 ? formatMinutes(remainingMinutes) : '—'}
-              </p>
-            </div>
-            <div className="glass-card rounded-2xl p-3.5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                Streak Goal
-              </p>
-              <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
-                {settings.minTasksForStreak}{' '}
-                {settings.minTasksForStreak === 1 ? 'task' : 'tasks'}
+              <p className="text-xs leading-relaxed text-[#005E7C] dark:text-[#98CFE2]">
+                {totalCount === 0
+                  ? `Plan ${settings.minTasksForStreak}+ ${
+                      settings.minTasksForStreak === 1 ? 'task' : 'tasks'
+                    } to start today's streak.`
+                  : totalCount < settings.minTasksForStreak
+                  ? `Add ${settings.minTasksForStreak - totalCount} more ${
+                      settings.minTasksForStreak - totalCount === 1 ? 'task' : 'tasks'
+                    } to qualify.`
+                  : streaks.isTodayCompleted
+                  ? 'All planned tasks complete.'
+                  : 'Finish remaining tasks to lock in.'}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Focus Chronograph Card */}
-        <AnimatePresence mode="wait">
-          {focusedTask ? (
-            <motion.div
-              key={`focus-${focusedTask.id}`}
-              initial={{ opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <FocusTimer
-                task={focusedTask}
-                onComplete={toggleTask}
-                onClose={() => setFocusedTaskId(null)}
-              />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="focus-idle"
-              initial={{ opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="glass-panel rounded-3xl p-6"
-            >
-              <div className="flex items-center gap-3">
-                <span className="glass-pill flex h-11 w-11 items-center justify-center rounded-2xl text-[#005E7C] dark:text-[#0094C6]">
-                  <Timer className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2 className="text-base font-semibold text-[#040F16] dark:text-[#E8F6FC]">
-                    Focus Chronograph
-                  </h2>
-                  <p className="text-xs text-[#005E7C] dark:text-[#98CFE2]">
-                    Single-task countdown timer
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm leading-relaxed text-[#005E7C] dark:text-[#98CFE2]">
-                {nextIncompleteTask
-                  ? `Ready to dive into "${nextIncompleteTask.title}"?`
-                  : 'Add a task to start a dedicated focus timer session.'}
-              </p>
-
-              {nextIncompleteTask && (
-                <button
-                  type="button"
-                  onClick={() => setFocusedTaskId(nextIncompleteTask.id)}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#001242] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#005E7C] dark:bg-[#0094C6] dark:text-[#040F16] dark:hover:bg-[#26B2E0]"
-                >
-                  <Play className="h-4 w-4 text-[#0094C6] dark:text-[#040F16]" />
-                  Start Focus ({nextIncompleteTask.estimateMinutes ?? 25}m)
-                </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Unified Focus & Pomodoro Studio + Ambient Sound */}
+        <PomodoroPanel
+          focusedTask={focusedTask}
+          onCompleteTask={toggleTask}
+          onClearFocusedTask={() => setFocusedTaskId(null)}
+        />
       </aside>
     </div>
   );
