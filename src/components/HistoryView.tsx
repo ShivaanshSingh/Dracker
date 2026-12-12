@@ -74,20 +74,20 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ daily }) => {
                 onClick={() => setFilter(key)}
                 className={`relative rounded-xl px-4 py-2 text-sm font-semibold capitalize transition-colors ${
                   active
-                    ? 'text-white'
-                    : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white'
+                    ? 'text-white dark:text-[#040F16]'
+                    : 'text-[#005E7C] hover:text-[#040F16] dark:text-[#98CFE2] dark:hover:text-white'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="history-filter-pill"
                     transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                    className="absolute inset-0 rounded-xl bg-neutral-900 shadow-sm dark:bg-[#F2F1ED]"
+                    className="absolute inset-0 rounded-xl bg-[#001242] shadow-sm dark:bg-[#0094C6]"
                   />
                 )}
                 <span
                   className={`relative z-10 ${
-                    active ? 'text-white dark:text-neutral-950' : ''
+                    active ? 'text-white dark:text-[#040F16]' : ''
                   }`}
                 >
                   {key}
@@ -207,7 +207,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ daily }) => {
 
                             <div className="flex items-center gap-2.5 shrink-0 text-xs text-neutral-400">
                               {task.priority === 'high' && (
-                                <Flag className="h-3.5 w-3.5 text-amber-500" />
+                                <Flag className="h-3.5 w-3.5 text-[#0094C6]" />
                               )}
                               {task.estimateMinutes && (
                                 <span className="inline-flex items-center gap-1">

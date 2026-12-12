@@ -140,15 +140,15 @@ export const GeminiChatBox: React.FC<GeminiChatBoxProps> = ({
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           onClick={() => onToggleOpen(true)}
           aria-label="Open Gemini AI chat"
-          className="glass-panel fixed bottom-20 right-3.5 z-40 inline-flex items-center gap-2.5 rounded-full py-2.5 pl-2.5 pr-4 text-xs font-semibold text-neutral-900 sm:text-sm md:bottom-6 md:right-6 md:py-3 md:pl-3.5 md:pr-5 dark:text-white"
+          className="glass-panel fixed bottom-20 right-3.5 z-40 inline-flex items-center gap-2.5 rounded-full py-2.5 pl-2.5 pr-4 text-xs font-semibold text-[#040F16] sm:text-sm md:bottom-6 md:right-6 md:py-3 md:pl-3.5 md:pr-5 dark:text-[#E8F6FC]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-accent md:h-9 md:w-9 dark:bg-[#F2F1ED] dark:text-[#FF5C35]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#001242] text-[#0094C6] md:h-9 md:w-9 dark:bg-[#0094C6] dark:text-[#040F16]">
             <Sparkles className="h-4 w-4" />
           </span>
           <span>Dracker AI</span>
           <span
             className={`h-2 w-2 rounded-full ${
-              hasApiKey ? 'bg-emerald-500' : 'bg-amber-400'
+              hasApiKey ? 'bg-emerald-500' : 'bg-[#0094C6]'
             }`}
             title={hasApiKey ? 'Gemini connected' : 'Gemini not configured'}
           />
@@ -182,7 +182,7 @@ export const GeminiChatBox: React.FC<GeminiChatBoxProps> = ({
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                   hasApiKey
                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                    : 'bg-[#0094C6]/15 text-[#005E7C] dark:text-[#98CFE2]'
                 }`}
               >
                 {hasApiKey ? 'Ready' : 'Unconfigured'}
@@ -278,10 +278,10 @@ export const GeminiChatBox: React.FC<GeminiChatBoxProps> = ({
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap break-words ${
                       isUser
-                        ? 'rounded-br-md bg-neutral-900 text-white shadow-sm dark:bg-[#F2F1ED] dark:text-neutral-950'
+                        ? 'rounded-br-md bg-[#001242] text-white shadow-sm dark:bg-[#0094C6] dark:text-[#040F16]'
                         : msg.isError
                         ? 'rounded-bl-md border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300'
-                        : 'glass-card rounded-bl-md text-neutral-900 dark:text-neutral-100'
+                        : 'glass-card rounded-bl-md text-[#040F16] dark:text-[#E8F6FC]'
                     }`}
                   >
                     {msg.text}
@@ -340,7 +340,7 @@ export const GeminiChatBox: React.FC<GeminiChatBoxProps> = ({
             type="submit"
             disabled={!input.trim() || isSending || !hasApiKey}
             aria-label="Send message"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-sm shadow-accent/25 transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-onAccent shadow-sm shadow-accent/25 transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Send className="h-4 w-4" />
           </button>

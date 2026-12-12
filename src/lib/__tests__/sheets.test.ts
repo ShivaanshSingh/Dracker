@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as XLSX from 'xlsx';
+import { strToU8, zipSync } from 'fflate';
 import { parseSpreadsheetBuffer } from '../spreadsheet';
 import {
   analyzeSheetsWithGemini,
@@ -10,6 +10,59 @@ import {
 function csvToArrayBuffer(csv: string): ArrayBuffer {
   const bytes = new TextEncoder().encode(csv);
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+
+function buildTestXlsxBuffer(): ArrayBuffer {
+  const zipBytes = zipSync({
+    'xl/workbook.xml': strToU8(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+        <sheets>
+          <sheet name="DSA Practice" sheetId="1" r:id="rId1"/>
+        </sheets>
+      </workbook>`
+    ),
+    'xl/_rels/workbook.xml.rels': strToU8(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+      </Relationships>`
+    ),
+    'xl/sharedStrings.xml': strToU8(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+        <si><t>Problem</t></si>
+        <si><t>Link</t></si>
+        <si><t>Merge Intervals</t></si>
+        <si><t>Solve</t></si>
+      </sst>`
+    ),
+    'xl/worksheets/sheet1.xml': strToU8(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+        <sheetData>
+          <row r="1">
+            <c r="A1" t="s"><v>0</v></c>
+            <c r="B1" t="s"><v>1</v></c>
+          </row>
+          <row r="2">
+            <c r="A2" t="s"><v>2</v></c>
+            <c r="B2" t="s"><v>3</v></c>
+          </row>
+        </sheetData>
+        <hyperlinks>
+          <hyperlink ref="B2" r:id="rId1"/>
+        </hyperlinks>
+      </worksheet>`
+    ),
+    'xl/worksheets/_rels/sheet1.xml.rels': strToU8(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://leetcode.com/problems/merge-intervals/" TargetMode="External"/>
+      </Relationships>`
+    ),
+  });
+  return zipBytes.buffer.slice(zipBytes.byteOffset, zipBytes.byteOffset + zipBytes.byteLength);
 }
 
 describe('spreadsheet & Gemini sheet parser', () => {
@@ -32,14 +85,7 @@ describe('spreadsheet & Gemini sheet parser', () => {
   });
 
   it('parses Excel workbooks preserving hyperlinks on generic link labels', () => {
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet([
-      ['Problem', 'Link'],
-      ['Merge Intervals', 'Solve'],
-    ]);
-    ws['B2'].l = { Target: 'https://leetcode.com/problems/merge-intervals/' };
-    XLSX.utils.book_append_sheet(wb, ws, 'DSA Practice');
-    const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+    const out = buildTestXlsxBuffer();
 
     const sheets = parseSpreadsheetBuffer(out, 'dsa.xlsx');
     expect(sheets).toHaveLength(1);

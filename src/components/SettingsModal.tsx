@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Monitor, Moon, Sun, Trash2, X } from 'lucide-react';
+import { Cloud, HardDrive, Monitor, Moon, Sun, Trash2, X } from 'lucide-react';
 import { ThemePreference, UserSettings } from '../types';
 
 interface SettingsModalProps {
   isOpen: boolean;
   settings: UserSettings;
+  userEmail?: string | null;
+  userName?: string | null;
+  onOpenAccount: () => void;
   onUpdateSettings: (updates: Partial<UserSettings>) => void;
   onResetAllData: () => void;
   onClose: () => void;
@@ -14,6 +17,9 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   settings,
+  userEmail,
+  userName,
+  onOpenAccount,
   onUpdateSettings,
   onResetAllData,
   onClose,
@@ -98,8 +104,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => onUpdateSettings({ theme: value })}
                     className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
                       active
-                        ? 'bg-neutral-900 text-white shadow-sm dark:bg-[#F2F1ED] dark:text-neutral-950'
-                        : 'glass-pill text-neutral-700 hover:bg-black/5 dark:text-neutral-200 dark:hover:bg-white/10'
+                        ? 'bg-[#001242] text-white shadow-sm dark:bg-[#0094C6] dark:text-[#040F16]'
+                        : 'glass-pill text-[#005E7C] hover:bg-[#0094C6]/10 dark:text-[#98CFE2] dark:hover:bg-[#0094C6]/15'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -152,6 +158,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   +
                 </button>
               </div>
+            </div>
+          </div>
+
+          {/* Account & Cloud Sync */}
+          <div className="glass-card rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  {userEmail || userName ? (
+                    <Cloud className="h-4 w-4 shrink-0 text-emerald-500" />
+                  ) : (
+                    <HardDrive className="h-4 w-4 shrink-0 text-neutral-400" />
+                  )}
+                  <p className="truncate text-base font-semibold text-neutral-900 dark:text-white">
+                    {userEmail || userName ? 'Firestore Cloud Sync' : 'Guest Mode (Local)'}
+                  </p>
+                </div>
+                <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+                  {userEmail || userName
+                    ? `Signed in as ${userName || userEmail}`
+                    : 'Sign in to sync tasks and streaks across devices.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAccount();
+                }}
+                className="glass-pill shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold text-neutral-800 transition hover:bg-black/5 dark:text-neutral-100 dark:hover:bg-white/10"
+              >
+                {userEmail || userName ? 'Manage' : 'Sign In'}
+              </button>
             </div>
           </div>
 

@@ -64,7 +64,7 @@ function getBadgeStyle(value: string): string {
     return 'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
   }
   if (norm === 'medium' || norm === 'intermediate') {
-    return 'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-300';
+    return 'border-[#0094C6]/35 bg-[#0094C6]/15 text-[#005E7C] dark:text-[#98CFE2]';
   }
   if (norm === 'hard' || norm === 'advanced') {
     return 'border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-300';
@@ -243,7 +243,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
             href={extracted.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent hover:text-white"
+            className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent hover:text-onAccent"
           >
             <span className="max-w-[140px] truncate">{extracted.label}</span>
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -292,7 +292,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
           >
             <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-[#F2F1ED]">
+                <h2 className="text-xl font-bold tracking-tight text-[#040F16] dark:text-[#E8F6FC]">
                   Sheet Library
                 </h2>
                 <p className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">
@@ -303,7 +303,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsImportOpen(true)}
-                className="inline-flex items-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-accent/25 transition hover:bg-accent-hover"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#005E7C] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#005E7C]/25 transition hover:bg-[#001242] dark:bg-[#0094C6] dark:text-[#040F16] dark:shadow-[#0094C6]/25 dark:hover:bg-[#26B2E0]"
               >
                 <Plus className="h-4 w-4" />
                 Import CSV / Excel
@@ -315,7 +315,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                 <div className="glass-pill mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl text-accent">
                   <Sparkles className="h-8 w-8" />
                 </div>
-                <h3 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-[#F2F1ED]">
+                <h3 className="text-2xl font-bold tracking-tight text-[#040F16] dark:text-[#E8F6FC]">
                   Turn any CSV or Excel sheet into an organized section
                 </h3>
                 <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-neutral-500 sm:text-base dark:text-neutral-400">
@@ -324,7 +324,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsImportOpen(true)}
-                  className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-3.5 text-base font-semibold text-white shadow-md shadow-accent/25 transition hover:bg-accent-hover"
+                  className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#005E7C] px-6 py-3.5 text-base font-semibold text-white shadow-md shadow-[#005E7C]/25 transition hover:bg-[#001242] dark:bg-[#0094C6] dark:text-[#040F16] dark:shadow-[#0094C6]/25 dark:hover:bg-[#26B2E0]"
                 >
                   <FileSpreadsheet className="h-5 w-5" />
                   Upload CSV or Excel
@@ -361,7 +361,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                               <FolderOpen className="h-5 w-5" />
                             </span>
                             <div className="min-w-0">
-                              <h3 className="truncate text-lg font-bold tracking-tight text-neutral-900 group-hover:text-accent dark:text-[#F2F1ED]">
+                              <h3 className="truncate text-lg font-bold tracking-tight text-[#040F16] group-hover:text-accent dark:text-[#E8F6FC]">
                                 {col.title}
                               </h3>
                               <p className="mt-0.5 truncate font-mono text-[11px] text-neutral-400">
@@ -445,13 +445,13 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                             {col.sections.length === 1 ? 'part' : 'parts'} ·{' '}
                             {col.completedRows}/{col.totalRows} done
                           </span>
-                          <span className="font-mono font-bold text-neutral-900 dark:text-[#F2F1ED]">
+                          <span className="font-mono font-bold text-[#040F16] dark:text-[#E8F6FC]">
                             {colPct}%
                           </span>
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#FF5C35] to-emerald-500 transition-all duration-300"
+                            className="h-full rounded-full bg-gradient-to-r from-[#005E7C] to-[#0094C6] transition-all duration-300"
                             style={{ width: `${colPct}%` }}
                           />
                         </div>
@@ -462,7 +462,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                             setOpenedCollectionKey(col.key);
                             setSelectedSectionId(col.sections[0]?.id ?? null);
                           }}
-                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-[#F2F1ED] dark:text-neutral-950 dark:hover:bg-white"
+                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#001242] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#005E7C] dark:bg-[#0094C6] dark:text-[#040F16] dark:hover:bg-[#26B2E0]"
                         >
                           Open Section
                           <ArrowUpRight className="h-4 w-4 text-accent" />
@@ -498,7 +498,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                   </button>
 
                   <div>
-                    <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-[#F2F1ED]">
+                    <h2 className="text-xl font-bold tracking-tight text-[#040F16] dark:text-[#E8F6FC]">
                       {openedCollection.title}
                     </h2>
                     <p className="font-mono text-xs text-neutral-400">
@@ -532,20 +532,20 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                       onClick={() => setSelectedSectionId(section.id)}
                       className={`relative inline-flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold transition-colors ${
                         active
-                          ? 'text-white'
-                          : 'glass-pill text-neutral-700 hover:bg-black/5 dark:text-neutral-200 dark:hover:bg-white/10'
+                          ? 'text-white dark:text-[#040F16]'
+                          : 'glass-pill text-[#005E7C] hover:bg-[#0094C6]/10 dark:text-[#98CFE2] dark:hover:bg-[#0094C6]/15'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="active-sheet-pill"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-2xl bg-neutral-900 shadow-sm dark:bg-[#F2F1ED]"
+                          className="absolute inset-0 rounded-2xl bg-[#001242] shadow-sm dark:bg-[#0094C6]"
                         />
                       )}
                       <span
                         className={`relative z-10 ${
-                          active ? 'text-white dark:text-neutral-950' : ''
+                          active ? 'text-white dark:text-[#040F16]' : ''
                         }`}
                       >
                         {section.title}
@@ -553,8 +553,8 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                       <span
                         className={`relative z-10 rounded-full px-2 py-0.5 font-mono text-xs tabular-nums ${
                           active
-                            ? 'bg-white/15 text-white dark:bg-black/15 dark:text-neutral-950'
-                            : 'bg-black/5 text-neutral-500 dark:bg-white/10 dark:text-neutral-300'
+                            ? 'bg-white/15 text-white dark:bg-[#040F16]/15 dark:text-[#040F16]'
+                            : 'bg-[#005E7C]/10 text-[#005E7C] dark:bg-[#0094C6]/15 dark:text-[#98CFE2]'
                         }`}
                       >
                         {done}/{section.rows.length}
@@ -640,7 +640,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
 
                     <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#FF5C35] to-emerald-500 transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-[#005E7C] to-[#0094C6] transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -664,7 +664,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                             value={badgeFilter}
                             onChange={(e) => setBadgeFilter(e.target.value)}
                             aria-label={`Filter by ${primaryBadgeCol.label}`}
-                            className="glass-pill rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-neutral-700 focus:outline-none dark:bg-neutral-900 dark:text-neutral-200"
+                            className="glass-pill rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-[#040F16] focus:outline-none dark:bg-[#001242] dark:text-[#E8F6FC]"
                           >
                             <option value="all">All {primaryBadgeCol.label}</option>
                             {badgeOptions.map((opt) => (
@@ -685,8 +685,8 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                                 onClick={() => setStatusFilter(status)}
                                 className={`relative rounded-xl px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
                                   active
-                                    ? 'text-white'
-                                    : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white'
+                                    ? 'text-onAccent'
+                                    : 'text-[#005E7C] hover:text-[#040F16] dark:text-[#98CFE2] dark:hover:text-white'
                                 }`}
                               >
                                 {active && (
@@ -745,8 +745,8 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                                 }
                                 className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border-2 transition ${
                                   row.completed
-                                    ? 'border-accent bg-accent text-white shadow-sm shadow-accent/25'
-                                    : 'border-neutral-300 hover:border-accent dark:border-neutral-600'
+                                    ? 'border-accent bg-accent text-onAccent shadow-sm shadow-accent/25'
+                                    : 'border-[#005E7C]/35 hover:border-accent dark:border-[#0094C6]/40'
                                 }`}
                               >
                                 {row.completed && (
@@ -756,7 +756,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
 
                               <div className="min-w-0 flex-1">
                                 {primaryCol && (
-                                  <div className="text-base font-semibold leading-snug text-neutral-900 dark:text-[#F2F1ED]">
+                                  <div className="text-base font-semibold leading-snug text-[#040F16] dark:text-[#E8F6FC]">
                                     {renderCell(
                                       primaryCol,
                                       row.cells[primaryCol.key] ?? '',
@@ -810,7 +810,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                                   onClick={() =>
                                     handleSendToToday(activeSection, row)
                                   }
-                                  className="glass-pill inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-accent hover:text-white dark:text-neutral-200"
+                                  className="glass-pill inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#040F16] transition hover:bg-accent hover:text-onAccent dark:text-[#E8F6FC]"
                                 >
                                   <Plus className="h-3.5 w-3.5" />
                                   Add to Today
@@ -871,8 +871,8 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                                       }
                                       className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition ${
                                         row.completed
-                                          ? 'border-accent bg-accent text-white shadow-sm shadow-accent/25'
-                                          : 'border-neutral-300 hover:border-accent dark:border-neutral-600'
+                                          ? 'border-accent bg-accent text-onAccent shadow-sm shadow-accent/25'
+                                          : 'border-[#005E7C]/35 hover:border-accent dark:border-[#0094C6]/40'
                                       }`}
                                     >
                                       {row.completed && (
@@ -921,7 +921,7 @@ export const SheetsView: React.FC<SheetsViewProps> = ({
                                           handleSendToToday(activeSection, row)
                                         }
                                         title="Add to Today's tasks"
-                                        className="glass-pill inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-accent hover:text-white dark:text-neutral-200"
+                                        className="glass-pill inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#040F16] transition hover:bg-accent hover:text-onAccent dark:text-[#E8F6FC]"
                                       >
                                         <Plus className="h-3.5 w-3.5" />
                                         Today

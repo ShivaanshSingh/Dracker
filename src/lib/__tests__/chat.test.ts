@@ -43,6 +43,8 @@ function makeMockDailyState(): DailyState {
       isTodayCompleted: false,
     },
     isLoaded: true,
+    syncStatus: 'local',
+    syncError: null,
     hasPendingRollover: false,
     rolloverTasks: [],
     addTask: () => {},

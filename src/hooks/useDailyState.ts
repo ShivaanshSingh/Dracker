@@ -1,4 +1,5 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { User } from 'firebase/auth';
 import {
   Task,
   DailyStorageState,
@@ -11,6 +12,13 @@ import {
 import { loadState, saveState, getDefaultState } from '../lib/storage';
 import { getTodayDateString } from '../lib/dates';
 import { computeStreaks, buildDayRecord } from '../lib/streaks';
+import {
+  saveUserWorkspace,
+  subscribeUserWorkspace,
+  UserProfileSummary,
+} from '../lib/firestoreSync';
+
+export type CloudSyncStatus = 'local' | 'loading' | 'syncing' | 'synced' | 'error';
 
 export interface DailyState {
   todayTasks: Task[];
@@ -20,6 +28,8 @@ export interface DailyState {
   currentDate: string;
   streaks: StreakInfo;
   isLoaded: boolean;
+  syncStatus: CloudSyncStatus;
+  syncError: string | null;
   hasPendingRollover: boolean;
   rolloverTasks: Task[];
   addTask: (title: string, estimateMinutes?: number, priority?: Priority) => void;
@@ -43,38 +53,169 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 }
 
-export function useDailyState(): DailyState {
+function resolveLoadedState(loaded: DailyStorageState): {
+  nextState: DailyStorageState;
+  unfinished: Task[];
+  didRollover: boolean;
+} {
+  const today = getTodayDateString();
+  if (loaded.currentDate !== today && loaded.todayTasks.length > 0) {
+    const prevDate = loaded.currentDate;
+    const prevRecord = buildDayRecord(
+      prevDate,
+      loaded.todayTasks,
+      loaded.settings.minTasksForStreak
+    );
+    const newHistory = { ...loaded.history, [prevDate]: prevRecord };
+    const unfinished = loaded.todayTasks
+      .filter((t) => !t.completed)
+      .map((t) => ({ ...t, completed: false, completedAt: undefined }));
+    return {
+      nextState: {
+        ...loaded,
+        currentDate: today,
+        todayTasks: [],
+        history: newHistory,
+        lastActiveDate: today,
+      },
+      unfinished,
+      didRollover: true,
+    };
+  }
+
+  return {
+    nextState: {
+      ...loaded,
+      currentDate: today,
+      lastActiveDate: today,
+    },
+    unfinished: [],
+    didRollover: false,
+  };
+}
+
+export function useDailyState(
+  authUser: User | null = null,
+  authLoading: boolean = false
+): DailyState {
   const [isLoaded, setIsLoaded] = useState(false);
   const [state, setState] = useState<DailyStorageState>(getDefaultState);
   const [hasPendingRollover, setHasPendingRollover] = useState(false);
   const [rolloverTasks, setRolloverTasks] = useState<Task[]>([]);
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>('local');
+  const [syncError, setSyncError] = useState<string | null>(null);
 
-  // Load from localStorage on mount
+  const suppressNextCloudSaveRef = useRef(false);
+  const activeUid = authUser?.uid ?? null;
+
+  // Load state from localStorage (guest) or Firestore (authenticated user)
   useEffect(() => {
-    const loaded = loadState();
-    const today = getTodayDateString();
-    if (loaded.currentDate !== today && loaded.todayTasks.length > 0) {
-      const prevDate = loaded.currentDate;
-      const prevRecord = buildDayRecord(prevDate, loaded.todayTasks, loaded.settings.minTasksForStreak);
-      const newHistory = { ...loaded.history, [prevDate]: prevRecord };
-      const unfinished = loaded.todayTasks.filter((t) => !t.completed);
-      if (unfinished.length > 0) {
-        setRolloverTasks(unfinished.map((t) => ({ ...t, completed: false, completedAt: undefined })));
-        setHasPendingRollover(true);
-      }
-      setState({ ...loaded, currentDate: today, todayTasks: [], history: newHistory, lastActiveDate: today });
-    } else {
-      setState({ ...loaded, currentDate: today, lastActiveDate: today });
+    if (authLoading) return;
+
+    if (!activeUid || !authUser) {
+      suppressNextCloudSaveRef.current = false;
+      const loaded = loadState();
+      const { nextState, unfinished } = resolveLoadedState(loaded);
+      setRolloverTasks(unfinished);
+      setHasPendingRollover(unfinished.length > 0);
+      setState(nextState);
+      setSyncStatus('local');
+      setSyncError(null);
+      setIsLoaded(true);
+      return;
     }
-    setIsLoaded(true);
-  }, []);
 
-  // Persist to localStorage whenever state changes
+    let cancelled = false;
+    setIsLoaded(false);
+    setSyncStatus('loading');
+    setSyncError(null);
+    setRolloverTasks([]);
+    setHasPendingRollover(false);
+
+    const profile: UserProfileSummary = {
+      email: authUser.email,
+      displayName: authUser.displayName,
+      photoURL: authUser.photoURL,
+    };
+
+    const unsubscribe = subscribeUserWorkspace(activeUid, profile, {
+      onData: (cloudState) => {
+        if (cancelled) return;
+        const { nextState, unfinished, didRollover } = resolveLoadedState(cloudState);
+        // Only suppress write-back if no local day-rollover modified the cloud snapshot
+        suppressNextCloudSaveRef.current = !didRollover;
+        setRolloverTasks(unfinished);
+        setHasPendingRollover(unfinished.length > 0);
+        setState(nextState);
+        setSyncStatus('synced');
+        setSyncError(null);
+        setIsLoaded(true);
+      },
+      onError: (err) => {
+        if (cancelled) return;
+        setSyncStatus('error');
+        setSyncError(err.message);
+        setIsLoaded(true);
+      },
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [activeUid, authLoading, authUser]);
+
+  const streaks = useMemo(
+    () =>
+      computeStreaks(
+        state.history,
+        state.todayTasks,
+        state.settings.minTasksForStreak
+      ),
+    [state.history, state.todayTasks, state.settings.minTasksForStreak]
+  );
+
+  // Persist to localStorage (guest) or Firestore (authenticated user) whenever state changes
   useEffect(() => {
-    if (isLoaded) {
+    if (!isLoaded || authLoading) return;
+
+    if (!activeUid || !authUser) {
       saveState(state);
+      return;
     }
-  }, [state, isLoaded]);
+
+    if (suppressNextCloudSaveRef.current) {
+      suppressNextCloudSaveRef.current = false;
+      return;
+    }
+
+    let cancelled = false;
+    setSyncStatus('syncing');
+
+    const profile: UserProfileSummary = {
+      email: authUser.email,
+      displayName: authUser.displayName,
+      photoURL: authUser.photoURL,
+    };
+
+    void saveUserWorkspace(activeUid, state, streaks, profile)
+      .then(() => {
+        if (!cancelled) {
+          setSyncStatus('synced');
+          setSyncError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setSyncStatus('error');
+          setSyncError(err instanceof Error ? err.message : 'Failed to sync to Firestore.');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [state, streaks, isLoaded, authLoading, activeUid, authUser]);
 
   // Handle midnight rollover if app stays open across days
   useEffect(() => {
@@ -324,21 +465,14 @@ export function useDailyState(): DailyState {
 
   const resetAllData = useCallback(() => {
     const fresh = getDefaultState();
-    saveState(fresh);
+    suppressNextCloudSaveRef.current = false;
+    if (!activeUid) {
+      saveState(fresh);
+    }
     setState(fresh);
     setRolloverTasks([]);
     setHasPendingRollover(false);
-  }, []);
-
-  const streaks = useMemo(
-    () =>
-      computeStreaks(
-        state.history,
-        state.todayTasks,
-        state.settings.minTasksForStreak
-      ),
-    [state.history, state.todayTasks, state.settings.minTasksForStreak]
-  );
+  }, [activeUid]);
 
   return {
     todayTasks: state.todayTasks,
@@ -348,6 +482,8 @@ export function useDailyState(): DailyState {
     currentDate: state.currentDate,
     streaks,
     isLoaded,
+    syncStatus,
+    syncError,
     hasPendingRollover,
     rolloverTasks,
     addTask,

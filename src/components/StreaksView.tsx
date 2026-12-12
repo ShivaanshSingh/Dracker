@@ -39,13 +39,13 @@ export const StreaksView: React.FC<StreaksViewProps> = ({ daily }) => {
   const getLevelClass = (level: HeatmapCell['level']) => {
     switch (level) {
       case 0:
-        return 'bg-black/[0.06] dark:bg-white/[0.07]';
+        return 'bg-[#005E7C]/[0.10] dark:bg-[#0094C6]/[0.10]';
       case 1:
-        return 'bg-[#FF5C35]/30 dark:bg-[#FF5C35]/35';
+        return 'bg-[#0094C6]/35 dark:bg-[#005E7C]/65';
       case 2:
-        return 'bg-[#FF5C35]/75 shadow-sm shadow-[#FF5C35]/20';
+        return 'bg-[#005E7C]/80 shadow-sm shadow-[#005E7C]/20 dark:bg-[#0094C6]/75 dark:shadow-[#0094C6]/20';
       case 3:
-        return 'bg-[#FF5C35] shadow-md shadow-[#FF5C35]/35';
+        return 'bg-[#001242] shadow-md shadow-[#001242]/25 dark:bg-[#0094C6] dark:shadow-[#0094C6]/35';
     }
   };
 
@@ -55,21 +55,21 @@ export const StreaksView: React.FC<StreaksViewProps> = ({ daily }) => {
       value: `${streaks.currentStreak}`,
       unit: streaks.currentStreak === 1 ? 'day' : 'days',
       icon: Flame,
-      accent: 'text-orange-500 bg-orange-500/15',
+      accent: 'text-[#005E7C] bg-[#0094C6]/15 dark:text-[#0094C6] dark:bg-[#0094C6]/20',
     },
     {
       label: 'Longest Streak',
       value: `${streaks.longestStreak}`,
       unit: streaks.longestStreak === 1 ? 'day' : 'days',
       icon: Trophy,
-      accent: 'text-amber-500 bg-amber-500/15',
+      accent: 'text-[#001242] bg-[#005E7C]/15 dark:text-[#98CFE2] dark:bg-[#005E7C]/35',
     },
     {
       label: 'Completed Days',
       value: `${streaks.totalCompletedDays}`,
       unit: streaks.totalCompletedDays === 1 ? 'day' : 'days',
       icon: CalendarCheck2,
-      accent: 'text-emerald-500 bg-emerald-500/15',
+      accent: 'text-[#005E7C] bg-[#001242]/10 dark:text-[#E8F6FC] dark:bg-[#001242]/80',
     },
     {
       label: 'Tasks Done',
@@ -134,12 +134,12 @@ export const StreaksView: React.FC<StreaksViewProps> = ({ daily }) => {
             </p>
           </div>
 
-          <div className="glass-pill flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-medium text-neutral-500 dark:text-neutral-300">
+          <div className="glass-pill flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-medium text-[#005E7C] dark:text-[#98CFE2]">
             <span>Less</span>
-            <span className="h-3.5 w-3.5 rounded-[4px] bg-black/[0.06] dark:bg-white/[0.07]" />
-            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#FF5C35]/30 dark:bg-[#FF5C35]/35" />
-            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#FF5C35]/75" />
-            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#FF5C35]" />
+            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#005E7C]/[0.10] dark:bg-[#0094C6]/[0.10]" />
+            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#0094C6]/35 dark:bg-[#005E7C]/65" />
+            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#005E7C]/80 dark:bg-[#0094C6]/75" />
+            <span className="h-3.5 w-3.5 rounded-[4px] bg-[#001242] dark:bg-[#0094C6]" />
             <span>More</span>
           </div>
         </div>

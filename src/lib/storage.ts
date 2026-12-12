@@ -21,6 +21,36 @@ export function getDefaultState(): DailyStorageState {
 }
 
 /**
+ * Normalizes a raw/partial state object (from localStorage or Firestore) into a valid DailyStorageState.
+ */
+export function normalizeDailyState(parsed: Partial<DailyStorageState> | null | undefined): DailyStorageState {
+  const defaultState = getDefaultState();
+  if (!parsed || typeof parsed !== 'object') {
+    return defaultState;
+  }
+
+  return {
+    version: STORAGE_VERSION,
+    currentDate: typeof parsed.currentDate === 'string' ? parsed.currentDate : defaultState.currentDate,
+    todayTasks: Array.isArray(parsed.todayTasks) ? parsed.todayTasks : [],
+    history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+    sheets: Array.isArray(parsed.sheets) ? parsed.sheets : [],
+    settings: {
+      minTasksForStreak:
+        typeof parsed.settings?.minTasksForStreak === 'number'
+          ? Math.max(1, parsed.settings.minTasksForStreak)
+          : 1,
+      theme:
+        parsed.settings?.theme === 'dark' || parsed.settings?.theme === 'light'
+          ? parsed.settings.theme
+          : 'system',
+    },
+    lastActiveDate:
+      typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : defaultState.lastActiveDate,
+  };
+}
+
+/**
  * Safely loads state from localStorage with version migration and fallback.
  */
 export function loadState(): DailyStorageState {
@@ -34,29 +64,7 @@ export function loadState(): DailyStorageState {
       return defaultState;
     }
     const parsed = JSON.parse(serialized) as Partial<DailyStorageState>;
-
-    // Basic structure validation
-    if (!parsed || typeof parsed !== 'object') {
-      return defaultState;
-    }
-
-    // Ensure all required fields exist
-    return {
-      version: STORAGE_VERSION,
-      currentDate: typeof parsed.currentDate === 'string' ? parsed.currentDate : defaultState.currentDate,
-      todayTasks: Array.isArray(parsed.todayTasks) ? parsed.todayTasks : [],
-      history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
-      sheets: Array.isArray(parsed.sheets) ? parsed.sheets : [],
-      settings: {
-        minTasksForStreak: typeof parsed.settings?.minTasksForStreak === 'number'
-          ? Math.max(1, parsed.settings.minTasksForStreak)
-          : 1,
-        theme: parsed.settings?.theme === 'dark' || parsed.settings?.theme === 'light'
-          ? parsed.settings.theme
-          : 'system',
-      },
-      lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : defaultState.lastActiveDate,
-    };
+    return normalizeDailyState(parsed);
   } catch (error) {
     console.warn('Daily: Failed to read from localStorage. Using default state.', error);
     return defaultState;

@@ -213,7 +213,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.tsv,.xlsx,.xls"
+              accept=".csv,.tsv,.xlsx"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -240,7 +240,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
                   Drop your CSV or Excel file here, or click to browse
                 </p>
                 <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                  Supports .csv, .xlsx, .xls (e.g., DSA Practice sheets, study plans, roadmaps)
+                  Supports .csv, .tsv, .xlsx (e.g., DSA Practice sheets, study plans, roadmaps)
                 </p>
               </div>
             )}
@@ -266,7 +266,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
           </div>
 
           {!hasGeminiKey && !error && (
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium leading-relaxed text-amber-700 dark:text-amber-300">
+            <div className="rounded-2xl border border-[#0094C6]/35 bg-[#0094C6]/10 px-4 py-3 text-xs font-medium leading-relaxed text-[#005E7C] dark:text-[#98CFE2]">
               Gemini API key is not configured yet. Add{' '}
               <code className="font-mono font-semibold">VITE_GEMINI_API_KEY</code> in{' '}
               <code className="font-mono font-semibold">.env</code> (and restart Vite) or set{' '}
@@ -292,7 +292,7 @@ export const ImportSheetModal: React.FC<ImportSheetModalProps> = ({
             <button
               type="submit"
               disabled={isAnalyzing || !parsedSheets}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-accent/25 transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3.5 text-sm font-semibold text-onAccent shadow-md shadow-accent/25 transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isAnalyzing ? (
                 <>

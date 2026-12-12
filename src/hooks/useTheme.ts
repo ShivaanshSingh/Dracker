@@ -32,7 +32,7 @@ export function useTheme(preference: ThemePreference): 'light' | 'dark' {
     if (metaThemeColor) {
       metaThemeColor.setAttribute(
         'content',
-        resolvedTheme === 'dark' ? '#0A0B0D' : '#F5F4F0'
+        resolvedTheme === 'dark' ? '#040F16' : '#ECF6FA'
       );
     }
   }, [resolvedTheme]);

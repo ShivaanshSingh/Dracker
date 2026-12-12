@@ -58,7 +58,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
               Chronograph Active
             </p>
-            <p className="truncate text-base font-semibold text-neutral-900 dark:text-[#F2F1ED]">
+            <p className="truncate text-base font-semibold text-[#040F16] dark:text-[#E8F6FC]">
               {task.title}
             </p>
           </div>
@@ -74,10 +74,10 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
       </div>
 
       <div className="my-6 text-center">
-        <div className="font-mono text-5xl font-bold tracking-tight tabular-nums text-neutral-900 sm:text-6xl dark:text-[#F2F1ED]">
+        <div className="font-mono text-5xl font-bold tracking-tight tabular-nums text-[#040F16] sm:text-6xl dark:text-[#E8F6FC]">
           {formatSeconds(secondsLeft)}
         </div>
-        <p className="mt-1.5 font-mono text-xs text-neutral-500 dark:text-neutral-400">
+        <p className="mt-1.5 font-mono text-xs text-[#005E7C] dark:text-[#98CFE2]">
           {secondsLeft === 0
             ? 'Session complete'
             : isRunning
@@ -97,7 +97,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
         <button
           type="button"
           onClick={() => setIsRunning((prev) => !prev)}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-md shadow-accent/25 transition hover:bg-accent-hover"
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-onAccent shadow-md shadow-accent/25 transition hover:bg-accent-hover"
         >
           {isRunning ? (
             <>

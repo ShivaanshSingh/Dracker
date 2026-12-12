@@ -164,10 +164,10 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
       {/* Main Task Workspace */}
       <div className="space-y-5 lg:col-span-8">
         {hasPendingRollover && rolloverTasks.length > 0 && (
-          <div className="glass-panel rounded-3xl border-amber-500/30 bg-amber-500/10 p-5 sm:p-6">
+          <div className="glass-panel rounded-3xl border-[#0094C6]/35 bg-[#0094C6]/10 p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-base font-semibold text-neutral-900 dark:text-[#F2F1ED]">
+                <p className="text-base font-semibold text-[#040F16] dark:text-[#E8F6FC]">
                   Carry over {rolloverTasks.length} unfinished{' '}
                   {rolloverTasks.length === 1 ? 'task' : 'tasks'}?
                 </p>
@@ -190,7 +190,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                 <button
                   type="button"
                   onClick={acceptRollover}
-                  className="rounded-2xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-accent/25 transition hover:bg-accent-hover"
+                  className="rounded-2xl bg-accent px-5 py-2.5 text-sm font-semibold text-onAccent shadow-md shadow-accent/25 transition hover:bg-accent-hover"
                 >
                   Add to Today
                 </button>
@@ -221,12 +221,12 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Write your next deliberate action..."
               aria-label="New task title"
-              className="flex-1 bg-transparent px-1 py-2 text-lg font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none sm:text-xl dark:text-[#F2F1ED] dark:placeholder:text-neutral-600"
+              className="flex-1 bg-transparent px-1 py-2 text-lg font-medium text-[#040F16] placeholder:text-[#5A7A8C] focus:outline-none sm:text-xl dark:text-[#E8F6FC] dark:placeholder:text-[#5C8CA3]"
             />
             <button
               type="submit"
               disabled={!title.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 text-sm font-semibold text-white shadow-md shadow-accent/25 transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-35 sm:text-base"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#005E7C] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-[#005E7C]/25 transition hover:bg-[#001242] disabled:cursor-not-allowed disabled:opacity-45 sm:text-base dark:bg-[#0094C6] dark:text-[#040F16] dark:shadow-[#0094C6]/25 dark:hover:bg-[#26B2E0]"
             >
               <Plus className="h-5 w-5" />
               Add Task
@@ -248,8 +248,8 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                     onClick={() => setEstimateMinutes(active ? undefined : mins)}
                     className={`rounded-xl px-3.5 py-1.5 font-mono text-xs font-semibold transition sm:text-sm ${
                       active
-                        ? 'bg-neutral-900 text-white dark:bg-[#F2F1ED] dark:text-neutral-950'
-                        : 'glass-pill text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white'
+                        ? 'bg-[#001242] text-white dark:bg-[#0094C6] dark:text-[#040F16]'
+                        : 'glass-pill text-[#005E7C] hover:text-[#040F16] dark:text-[#98CFE2] dark:hover:text-white'
                     }`}
                   >
                     {mins}m
@@ -281,13 +281,13 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="glass-card rounded-3xl border-dashed px-8 py-16 text-center sm:py-20"
           >
-            <div className="glass-pill mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl text-accent">
+            <div className="glass-pill mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl text-[#005E7C] dark:text-[#0094C6]">
               <Compass className="h-8 w-8" />
             </div>
-            <p className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-[#F2F1ED]">
+            <p className="text-xl font-semibold tracking-tight text-[#040F16] dark:text-[#E8F6FC]">
               An uncluttered horizon
             </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-neutral-500 sm:text-base dark:text-neutral-400">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#005E7C] sm:text-base dark:text-[#98CFE2]">
               Define the few tasks that matter today, assign a focus block, and execute without noise.
             </p>
           </motion.div>
@@ -343,8 +343,8 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                         }
                         className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                           task.completed
-                            ? 'border-accent bg-accent text-white shadow-sm shadow-accent/30'
-                            : 'border-neutral-300 hover:border-accent dark:border-neutral-600'
+                            ? 'border-accent bg-accent text-onAccent shadow-sm shadow-accent/30'
+                            : 'border-[#005E7C]/35 hover:border-accent dark:border-[#0094C6]/40'
                         }`}
                       >
                         {task.completed && (
@@ -389,7 +389,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                               <button
                                 type="button"
                                 onClick={() => commitEdit(task.id)}
-                                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-accent/25"
+                                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-onAccent shadow-sm shadow-accent/25"
                               >
                                 Save
                               </button>
@@ -407,8 +407,8 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                                 onDoubleClick={() => startEditing(task)}
                                 className={`text-base font-semibold leading-snug break-words sm:text-lg ${
                                   task.completed
-                                    ? 'text-neutral-400 line-through dark:text-neutral-500'
-                                    : 'text-neutral-900 dark:text-[#F2F1ED]'
+                                    ? 'text-[#5A7A8C] line-through dark:text-[#5C8CA3]'
+                                    : 'text-[#040F16] dark:text-[#E8F6FC]'
                                 }`}
                               >
                                 {task.title}
@@ -443,8 +443,8 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                                 aria-label={`Focus on "${task.title}"`}
                                 className={`rounded-xl p-2 transition ${
                                   isFocused
-                                    ? 'bg-accent text-white shadow-sm shadow-accent/30'
-                                    : 'text-neutral-400 hover:bg-black/5 hover:text-accent dark:hover:bg-white/10'
+                                    ? 'bg-accent text-onAccent shadow-sm shadow-accent/30'
+                                    : 'text-[#5A7A8C] hover:bg-[#0094C6]/10 hover:text-accent dark:text-[#5C8CA3] dark:hover:bg-[#0094C6]/15'
                                 }`}
                               >
                                 <Play className="h-4 w-4" />
@@ -592,14 +592,14 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                     strokeDashoffset={ringOffset}
                     className={`transition-all duration-500 ${
                       streaks.isTodayCompleted
-                        ? 'stroke-emerald-500'
-                        : 'stroke-[#FF5C35]'
+                        ? 'stroke-[#0094C6] dark:stroke-[#0094C6]'
+                        : 'stroke-[#005E7C] dark:stroke-[#98CFE2]'
                     }`}
                   />
                 </g>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-neutral-900 dark:text-[#F2F1ED]">
+                <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
                   {completionPct}%
                 </span>
                 <span className="font-mono text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
@@ -628,7 +628,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
               <p className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                 Remaining
               </p>
-              <p className="mt-1 font-mono text-lg font-bold tabular-nums text-neutral-900 dark:text-[#F2F1ED]">
+              <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
                 {remainingMinutes > 0 ? formatMinutes(remainingMinutes) : '—'}
               </p>
             </div>
@@ -636,7 +636,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
               <p className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                 Streak Goal
               </p>
-              <p className="mt-1 font-mono text-lg font-bold tabular-nums text-neutral-900 dark:text-[#F2F1ED]">
+              <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#040F16] dark:text-[#E8F6FC]">
                 {settings.minTasksForStreak}{' '}
                 {settings.minTasksForStreak === 1 ? 'task' : 'tasks'}
               </p>
@@ -670,20 +670,20 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
               className="glass-panel rounded-3xl p-6"
             >
               <div className="flex items-center gap-3">
-                <span className="glass-pill flex h-11 w-11 items-center justify-center rounded-2xl text-accent">
+                <span className="glass-pill flex h-11 w-11 items-center justify-center rounded-2xl text-[#005E7C] dark:text-[#0094C6]">
                   <Timer className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-base font-semibold text-neutral-900 dark:text-[#F2F1ED]">
+                  <h2 className="text-base font-semibold text-[#040F16] dark:text-[#E8F6FC]">
                     Focus Chronograph
                   </h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  <p className="text-xs text-[#005E7C] dark:text-[#98CFE2]">
                     Single-task countdown timer
                   </p>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+              <p className="mt-4 text-sm leading-relaxed text-[#005E7C] dark:text-[#98CFE2]">
                 {nextIncompleteTask
                   ? `Ready to dive into "${nextIncompleteTask.title}"?`
                   : 'Add a task to start a dedicated focus timer session.'}
@@ -693,9 +693,9 @@ export const TodayView: React.FC<TodayViewProps> = ({ daily }) => {
                 <button
                   type="button"
                   onClick={() => setFocusedTaskId(nextIncompleteTask.id)}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-[#F2F1ED] dark:text-neutral-950 dark:hover:bg-white"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#001242] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#005E7C] dark:bg-[#0094C6] dark:text-[#040F16] dark:hover:bg-[#26B2E0]"
                 >
-                  <Play className="h-4 w-4 text-accent" />
+                  <Play className="h-4 w-4 text-[#0094C6] dark:text-[#040F16]" />
                   Start Focus ({nextIncompleteTask.estimateMinutes ?? 25}m)
                 </button>
               )}
