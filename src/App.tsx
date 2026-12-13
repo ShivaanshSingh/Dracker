@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
+  AlertCircle,
   Cloud,
   FileSpreadsheet,
   Flame,
@@ -220,12 +221,23 @@ export const App: React.FC = () => {
                 {auth.user ? (
                   <>
                     {auth.user.photoURL ? (
-                      <img
-                        src={auth.user.photoURL}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        className="h-5 w-5 rounded-full object-cover"
-                      />
+                      <span className="relative inline-flex shrink-0">
+                        <img
+                          src={auth.user.photoURL}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          className="h-5 w-5 rounded-full object-cover"
+                        />
+                        <span
+                          className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-[#001242] ${
+                            daily.syncStatus === 'error'
+                              ? 'bg-red-500'
+                              : daily.syncStatus === 'syncing' || daily.syncStatus === 'loading'
+                              ? 'animate-pulse bg-[#0094C6]'
+                              : 'bg-emerald-500'
+                          }`}
+                        />
+                      </span>
                     ) : (
                       <Cloud
                         className={`h-4 w-4 ${
@@ -265,6 +277,24 @@ export const App: React.FC = () => {
 
           {/* Main Content */}
           <main>
+            {auth.user && daily.syncStatus === 'error' && daily.syncError && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-600 sm:text-sm dark:text-red-300">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>
+                    Cloud sync failed: {daily.syncError}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAuthOpen(true)}
+                  className="rounded-xl bg-red-500/15 px-3 py-1.5 text-xs font-semibold transition hover:bg-red-500/25"
+                >
+                  Check Account
+                </button>
+              </div>
+            )}
+
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -349,6 +379,7 @@ export const App: React.FC = () => {
           syncStatus={daily.syncStatus}
           syncError={daily.syncError}
           streaks={daily.streaks}
+          onImportGuestWorkspace={daily.importGuestWorkspace}
           onClose={() => setIsAuthOpen(false)}
         />
 

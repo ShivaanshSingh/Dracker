@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Cloud,
   CloudOff,
+  Download,
   Flame,
   Loader2,
   LogOut,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AuthState } from '../hooks/useAuth';
 import { CloudSyncStatus } from '../hooks/useDailyState';
+import { loadState } from '../lib/storage';
 import { StreakInfo } from '../types';
 
 interface AuthModalProps {
@@ -21,6 +23,7 @@ interface AuthModalProps {
   syncStatus: CloudSyncStatus;
   syncError: string | null;
   streaks: StreakInfo;
+  onImportGuestWorkspace?: () => void;
   onClose: () => void;
 }
 
@@ -30,15 +33,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   syncStatus,
   syncError,
   streaks,
+  onImportGuestWorkspace,
   onClose,
 }) => {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [guestImported, setGuestImported] = useState(false);
+
+  const guestSummary = React.useMemo(() => {
+    if (!isOpen || !auth.user) return null;
+    const local = loadState();
+    const taskCount = local.todayTasks.length;
+    const sheetCount = local.sheets.length;
+    const historyCount = Object.keys(local.history).length;
+    if (taskCount === 0 && sheetCount === 0 && historyCount === 0) return null;
+    return { taskCount, sheetCount, historyCount };
+  }, [isOpen, auth.user]);
 
   useEffect(() => {
     if (!isOpen) {
+      setGuestImported(false);
       auth.clearError();
       return;
     }
@@ -211,6 +227,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Days Done</p>
                   </div>
                 </div>
+
+                {guestSummary && onImportGuestWorkspace && !guestImported && (
+                  <div className="rounded-2xl border border-[#0094C6]/30 bg-[#0094C6]/10 p-3.5">
+                    <p className="text-xs font-medium text-[#040F16] dark:text-[#E8F6FC]">
+                      Local guest data found on this device ({guestSummary.taskCount} tasks,{' '}
+                      {guestSummary.sheetCount} sheets, {guestSummary.historyCount} history days).
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onImportGuestWorkspace();
+                        setGuestImported(true);
+                      }}
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-[#005E7C] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#001242] dark:bg-[#0094C6] dark:text-[#040F16] dark:hover:bg-[#26B2E0]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Import to Cloud Account
+                    </button>
+                  </div>
+                )}
+
+                {guestImported && (
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    Local guest tasks, sheets, and history merged into your cloud account.
+                  </div>
+                )}
 
                 <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                   Signing out switches back to your local guest workspace without deleting your cloud data.

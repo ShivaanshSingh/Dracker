@@ -23,12 +23,17 @@ export interface FirestoreWorkspaceDoc extends DailyStorageState {
 }
 
 /**
- * Recursively strips `undefined` properties from plain objects and arrays
- * because Firestore rejects `undefined` field values.
+ * Recursively strips `undefined` properties, non-finite numbers, and invalid
+ * Firestore map keys (`""` or `__*__`) from plain objects and arrays.
  */
 export function stripUndefined<T>(value: T): T {
+  if (typeof value === 'number' && !Number.isFinite(value)) {
+    return undefined as unknown as T;
+  }
   if (Array.isArray(value)) {
-    return value.map((item) => stripUndefined(item)) as unknown as T;
+    return value
+      .map((item) => stripUndefined(item))
+      .filter((item) => item !== undefined) as unknown as T;
   }
   if (
     value !== null &&
@@ -37,8 +42,12 @@ export function stripUndefined<T>(value: T): T {
   ) {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (k === '' || /^__.*__$/.test(k)) continue;
       if (v !== undefined) {
-        out[k] = stripUndefined(v);
+        const cleaned = stripUndefined(v);
+        if (cleaned !== undefined) {
+          out[k] = cleaned;
+        }
       }
     }
     return out as T;
@@ -83,6 +92,7 @@ export function subscribeUserWorkspace(
   callbacks: {
     onData: (state: DailyStorageState) => void;
     onError: (error: Error) => void;
+    shouldIgnoreSnapshot?: () => boolean;
   }
 ): Unsubscribe {
   const db = getFirestoreDb();
@@ -97,12 +107,17 @@ export function subscribeUserWorkspace(
   return onSnapshot(
     userRef,
     (snapshot) => {
-      // Skip local optimistic writes to avoid echoing our own mutations back
-      if (snapshot.metadata.hasPendingWrites) {
+      // Skip local optimistic writes or echoes while a local save is in flight
+      if (snapshot.metadata.hasPendingWrites || callbacks.shouldIgnoreSnapshot?.()) {
         return;
       }
 
       if (!snapshot.exists()) {
+        // Wait for server confirmation before creating a brand-new workspace,
+        // so an empty offline cache never overwrites existing cloud data.
+        if (snapshot.metadata.fromCache) {
+          return;
+        }
         if (!initializedMissingDoc) {
           initializedMissingDoc = true;
           const fresh = getDefaultState();

@@ -32,6 +32,23 @@ describe('firestoreSync utilities', () => {
     expect('b' in cleaned.nested).toBe(false);
   });
 
+  it('strips non-finite numbers and invalid empty/reserved Firestore map keys', () => {
+    const input = {
+      '': 'empty-key',
+      __reserved__: 'reserved',
+      validKey: 'ok',
+      badNum: Number.NaN,
+      infNum: Number.POSITIVE_INFINITY,
+      arr: [1, Number.NaN, 2],
+    };
+
+    const cleaned = stripUndefined(input) as Record<string, unknown>;
+    expect(cleaned).toEqual({
+      validKey: 'ok',
+      arr: [1, 2],
+    });
+  });
+
   it('builds a Firestore workspace payload containing sanitized state, streaks, and profile', () => {
     const state = getDefaultState();
     state.todayTasks.push({

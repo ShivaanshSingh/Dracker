@@ -10,7 +10,13 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { Firestore, getFirestore } from 'firebase/firestore';
+import {
+  Firestore,
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 
 function readEnv(key: string): string {
   if (typeof import.meta === 'undefined' || !import.meta.env) return '';
@@ -61,7 +67,16 @@ export function getFirestoreDb(): Firestore | null {
   const app = getFirebaseApp();
   if (!app) return null;
   if (!cachedDb) {
-    cachedDb = getFirestore(app);
+    try {
+      cachedDb = initializeFirestore(app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      });
+    } catch {
+      // Fallback if Firestore was already initialized or IndexedDB is unavailable
+      cachedDb = getFirestore(app);
+    }
   }
   return cachedDb;
 }

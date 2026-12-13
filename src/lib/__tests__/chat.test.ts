@@ -62,6 +62,7 @@ function makeMockDailyState(): DailyState {
     deleteSheetCollection: () => {},
     updateSettings: () => {},
     resetAllData: () => {},
+    importGuestWorkspace: () => {},
   };
 }
 

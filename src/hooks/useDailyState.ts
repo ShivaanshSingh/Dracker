@@ -47,6 +47,7 @@ export interface DailyState {
   deleteSheetCollection: (collectionKey: string) => void;
   updateSettings: (updates: Partial<UserSettings>) => void;
   resetAllData: () => void;
+  importGuestWorkspace: () => void;
 }
 
 function generateId(): string {
@@ -106,13 +107,19 @@ export function useDailyState(
   const [syncError, setSyncError] = useState<string | null>(null);
 
   const suppressNextCloudSaveRef = useRef(false);
+  const cloudLoadedUidRef = useRef<string | null>(null);
+  const pendingCloudSavesRef = useRef(0);
+  const authUserRef = useRef<User | null>(authUser);
+  authUserRef.current = authUser;
+
   const activeUid = authUser?.uid ?? null;
 
   // Load state from localStorage (guest) or Firestore (authenticated user)
   useEffect(() => {
     if (authLoading) return;
 
-    if (!activeUid || !authUser) {
+    if (!activeUid) {
+      cloudLoadedUidRef.current = null;
       suppressNextCloudSaveRef.current = false;
       const loaded = loadState();
       const { nextState, unfinished } = resolveLoadedState(loaded);
@@ -126,22 +133,26 @@ export function useDailyState(
     }
 
     let cancelled = false;
+    cloudLoadedUidRef.current = null;
     setIsLoaded(false);
     setSyncStatus('loading');
     setSyncError(null);
     setRolloverTasks([]);
     setHasPendingRollover(false);
 
+    const currentUser = authUserRef.current;
     const profile: UserProfileSummary = {
-      email: authUser.email,
-      displayName: authUser.displayName,
-      photoURL: authUser.photoURL,
+      email: currentUser?.email ?? null,
+      displayName: currentUser?.displayName ?? null,
+      photoURL: currentUser?.photoURL ?? null,
     };
 
     const unsubscribe = subscribeUserWorkspace(activeUid, profile, {
+      shouldIgnoreSnapshot: () => pendingCloudSavesRef.current > 0,
       onData: (cloudState) => {
         if (cancelled) return;
         const { nextState, unfinished, didRollover } = resolveLoadedState(cloudState);
+        cloudLoadedUidRef.current = activeUid;
         // Only suppress write-back if no local day-rollover modified the cloud snapshot
         suppressNextCloudSaveRef.current = !didRollover;
         setRolloverTasks(unfinished);
@@ -153,6 +164,8 @@ export function useDailyState(
       },
       onError: (err) => {
         if (cancelled) return;
+        // Never allow saving default state over Firestore if the cloud load failed
+        cloudLoadedUidRef.current = null;
         setSyncStatus('error');
         setSyncError(err.message);
         setIsLoaded(true);
@@ -163,7 +176,7 @@ export function useDailyState(
       cancelled = true;
       unsubscribe();
     };
-  }, [activeUid, authLoading, authUser]);
+  }, [activeUid, authLoading]);
 
   const streaks = useMemo(
     () =>
@@ -179,8 +192,13 @@ export function useDailyState(
   useEffect(() => {
     if (!isLoaded || authLoading) return;
 
-    if (!activeUid || !authUser) {
+    if (!activeUid) {
       saveState(state);
+      return;
+    }
+
+    // Wait until Firestore workspace has actually loaded before writing mutations
+    if (cloudLoadedUidRef.current !== activeUid) {
       return;
     }
 
@@ -191,11 +209,13 @@ export function useDailyState(
 
     let cancelled = false;
     setSyncStatus('syncing');
+    pendingCloudSavesRef.current += 1;
 
+    const currentUser = authUserRef.current;
     const profile: UserProfileSummary = {
-      email: authUser.email,
-      displayName: authUser.displayName,
-      photoURL: authUser.photoURL,
+      email: currentUser?.email ?? null,
+      displayName: currentUser?.displayName ?? null,
+      photoURL: currentUser?.photoURL ?? null,
     };
 
     void saveUserWorkspace(activeUid, state, streaks, profile)
@@ -210,12 +230,15 @@ export function useDailyState(
           setSyncStatus('error');
           setSyncError(err instanceof Error ? err.message : 'Failed to sync to Firestore.');
         }
+      })
+      .finally(() => {
+        pendingCloudSavesRef.current = Math.max(0, pendingCloudSavesRef.current - 1);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [state, streaks, isLoaded, authLoading, activeUid, authUser]);
+  }, [state, streaks, isLoaded, authLoading, activeUid]);
 
   // Handle midnight rollover if app stays open across days
   useEffect(() => {
@@ -468,10 +491,40 @@ export function useDailyState(
     suppressNextCloudSaveRef.current = false;
     if (!activeUid) {
       saveState(fresh);
+    } else {
+      cloudLoadedUidRef.current = activeUid;
     }
     setState(fresh);
     setRolloverTasks([]);
     setHasPendingRollover(false);
+  }, [activeUid]);
+
+  const importGuestWorkspace = useCallback(() => {
+    if (!activeUid) return;
+    const guest = loadState();
+    const { nextState } = resolveLoadedState(guest);
+    suppressNextCloudSaveRef.current = false;
+    cloudLoadedUidRef.current = activeUid;
+
+    setState((prev) => {
+      const existingTaskIds = new Set(prev.todayTasks.map((t) => t.id));
+      const mergedTasks = [
+        ...prev.todayTasks,
+        ...nextState.todayTasks.filter((t) => !existingTaskIds.has(t.id)),
+      ];
+      const existingSheetIds = new Set(prev.sheets.map((s) => s.id));
+      const mergedSheets = [
+        ...prev.sheets,
+        ...nextState.sheets.filter((s) => !existingSheetIds.has(s.id)),
+      ];
+      const mergedHistory: Record<string, DayRecord> = { ...nextState.history, ...prev.history };
+      return {
+        ...prev,
+        todayTasks: mergedTasks,
+        sheets: mergedSheets,
+        history: mergedHistory,
+      };
+    });
   }, [activeUid]);
 
   return {
@@ -501,5 +554,6 @@ export function useDailyState(
     deleteSheetCollection,
     updateSettings,
     resetAllData,
+    importGuestWorkspace,
   };
 }
